@@ -339,7 +339,7 @@ if prompt and prompt.strip():
             raise ValueError("GEMINI_API_KEY is missing in Streamlit Secrets.")
         client = genai.Client(api_key=api_key)
         mem_text = "; ".join(st.session_state["memory"][-10:])
-        rules = (
+                rules = (
             "You are Gravity Note. Reply in a calm, clean, direct conversational style like AI Mode. "
             "Match the user's language (English, Roman Urdu, or Urdu). "
             "Saved memory: " + (mem_text if mem_text else "None") + ". "
@@ -347,3 +347,30 @@ if prompt and prompt.strip():
             '{"lead": "crisp 1-sentence direct opening reply with **key words** bolded", '
             '"points": ["0 to 3 short bullet lines only when useful, otherwise empty list"], '
             '"followup": "one short natural follow-up sentence or question", '
+            '"clean_english": "corrected English sentence ONLY if user wrote English with mistakes, else empty string", '
+            '"memory_point": "one short important point (max 10 words) if worth remembering, else empty string"}.'
+        )
+        history = "\n".join(
+            "User: " + m["user"] + " | Assistant: " + str(m["reply"].get("lead", ""))
+            for m in st.session_state["messages"][-6:]
+        )
+        payload = (history + "\nUser: " + user_text) if history else user_text
+        resp = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=payload,
+            config=types.GenerateContentConfig(
+                system_instruction=rules,
+                response_mime_type="application/json",
+            ),
+        )
+        parsed = parse_reply(resp.text or "")
+        mem_point = str(parsed.get("memory_point", "")).strip()
+        if mem_point and mem_point not in st.session_state["memory"]:
+            st.session_state["memory"].append(mem_point)
+        live_box.empty()
+        st.session_state["messages"].append({"user": user_text, "reply": parsed})
+        st.rerun()
+    except Exception as exc:
+        live_box.empty()
+        st.error("Error: " + str(exc))
+
