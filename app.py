@@ -11,168 +11,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-CSS = """
-<style>
-html, body, [class*="css"] {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-html, body, .stApp, section[data-testid="stMain"] {
-    overflow-y: auto !important;
-    background-color: #1F1F1F;
-    color: #E3E3E3;
-}
-#MainMenu, footer {
-    visibility: hidden;
-    height: 0;
-}
-header[data-testid="stHeader"] {
-    background: transparent;
-}
-section[data-testid="stSidebar"] {
-    background-color: #171717;
-    border-right: 1px solid #2D2E30;
-}
-.block-container {
-    max-width: 760px;
-    padding-top: 1.5rem;
-    padding-bottom: 6.5rem;
-}
-.gn-topbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 0.9rem;
-    margin-bottom: 1.4rem;
-    border-bottom: 1px solid #2D2E30;
-}
-.gn-logo {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #303134;
-    color: #E3E3E3;
-    font-weight: 700;
-    font-size: 0.95rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-.gn-title {
-    font-size: 0.96rem;
-    font-weight: 600;
-    color: #E3E3E3;
-}
-.gn-user-row {
-    display: flex;
-    justify-content: flex-end;
-    margin: 1.1rem 0 0.75rem 0;
-}
-.gn-user-pill {
-    background: #303134;
-    color: #E3E3E3;
-    padding: 0.58rem 1rem;
-    border-radius: 20px;
-    max-width: 78%;
-    font-size: 0.95rem;
-    line-height: 1.45;
-}
-.gn-ai-block {
-    margin: 0.25rem 0 1.4rem 0;
-    color: #E3E3E3;
-    font-size: 0.96rem;
-    line-height: 1.65;
-}
-.gn-ai-block p {
-    margin: 0 0 0.7rem 0;
-}
-.gn-ai-block ul {
-    margin: 0.35rem 0 0.75rem 1.25rem;
-    padding: 0;
-}
-.gn-ai-block li {
-    margin: 0.28rem 0;
-}
-.gn-clean-note {
-    font-size: 0.84rem;
-    color: #9AA0A6;
-    margin-bottom: 0.55rem;
-}
-.gn-mem-card {
-    background: #242528;
-    border: 1px solid #35373B;
-    border-radius: 10px;
-    padding: 0.55rem 0.7rem;
-    margin-bottom: 0.45rem;
-    color: #E3E3E3;
-    font-size: 0.82rem;
-    line-height: 1.4;
-}
-.gn-mem-empty {
-    color: #9AA0A6;
-    font-size: 0.82rem;
-    line-height: 1.45;
-    padding-bottom: 0.5rem;
-}
-@keyframes gnDot {
-    0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
-    40% { opacity: 1; transform: scale(1); }
-}
-.gn-thinking {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #9AA0A6;
-    font-size: 0.92rem;
-    padding: 0.45rem 0 1rem 0;
-}
-.gn-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #9AA0A6;
-    display: inline-block;
-    animation: gnDot 1.2s infinite ease-in-out;
-}
-.gn-dot:nth-child(2) { animation-delay: 0.2s; }
-.gn-dot:nth-child(3) { animation-delay: 0.4s; }
-div[data-testid="stChatInput"] {
-    background: #303134;
-    border: 1px solid #3C4043;
-    border-radius: 26px;
-    padding: 0.25rem 0.5rem;
-}
-div[data-testid="stChatInput"]:focus-within {
-    border-color: #5F6368;
-}
-div[data-testid="stChatInput"] textarea {
-    color: #E3E3E3;
-    font-size: 0.95rem;
-}
-div[data-testid="stTextInput"] input {
-    background: #242528;
-    border: 1px solid #3C4043;
-    border-radius: 10px;
-    color: #E3E3E3;
-    font-size: 0.85rem;
-}
-.stButton > button, .stFormSubmitButton > button {
-    background: #303134;
-    border: 1px solid #3C4043;
-    color: #E3E3E3;
-    border-radius: 10px;
-    font-size: 0.82rem;
-}
-.stButton > button:hover, .stFormSubmitButton > button:hover {
-    background: #3C4043;
-    border-color: #5F6368;
-    color: #FFFFFF;
-}
-</style>
-"""
-
-st.markdown(CSS, unsafe_allow_html=True)
-
 if "messages" not in st.session_state:
     st.session_state["messages"] = []
 if "memory" not in st.session_state:
@@ -238,6 +76,17 @@ def render_turn(turn: dict) -> None:
 
 
 with st.sidebar:
+    st.markdown("### Light Control")
+    light_level = st.slider(
+        "Ambient purple light",
+        min_value=0,
+        max_value=100,
+        value=35,
+        step=5,
+        label_visibility="collapsed",
+    )
+    st.caption(f"Glow intensity: {light_level}%")
+    st.markdown("---")
     st.markdown("### Memory")
     if st.session_state["memory"]:
         for idx, item in enumerate(st.session_state["memory"][-12:], start=1):
@@ -269,6 +118,191 @@ with st.sidebar:
     if c2.button("Clear memory", use_container_width=True):
         st.session_state["memory"] = []
         st.rerun()
+
+top_glow = round((light_level / 100.0) * 0.28, 3)
+side_glow = round((light_level / 100.0) * 0.18, 3)
+surface_tint = round(0.04 + (light_level / 100.0) * 0.08, 3)
+
+CSS = f"""
+<style>
+html, body, [class*="css"] {{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}}
+html, body, .stApp, section[data-testid="stMain"] {{
+    overflow-y: auto !important;
+    background:
+        radial-gradient(circle at 86% 6%, rgba(168, 85, 247, {top_glow}), transparent 42%),
+        radial-gradient(circle at 12% 14%, rgba(126, 34, 206, {side_glow}), transparent 38%),
+        #09070D;
+    color: #EFEAF6;
+}}
+#MainMenu, footer {{
+    visibility: hidden;
+    height: 0;
+}}
+header[data-testid="stHeader"] {{
+    background: transparent;
+}}
+section[data-testid="stSidebar"] {{
+    background-color: #060509;
+    border-right: 1px solid rgba(192, 132, 252, 0.14);
+}}
+.block-container {{
+    max-width: 760px;
+    padding-top: 1.5rem;
+    padding-bottom: 6.5rem;
+}}
+.gn-topbar {{
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding-bottom: 0.95rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid rgba(192, 132, 252, 0.14);
+}}
+.gn-logo {{
+    width: 32px;
+    height: 32px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #9333EA 0%, #C084FC 100%);
+    color: #09070D;
+    font-weight: 800;
+    font-size: 0.96rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}}
+.gn-title {{
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #F6F2FC;
+}}
+.gn-user-row {{
+    display: flex;
+    justify-content: flex-end;
+    margin: 1.1rem 0 0.75rem 0;
+}}
+.gn-user-pill {{
+    background: rgba(168, 85, 247, {surface_tint + 0.09:.3f});
+    border: 1px solid rgba(192, 132, 252, 0.24);
+    color: #F6F2FC;
+    padding: 0.62rem 1.15rem;
+    border-radius: 24px;
+    max-width: 78%;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}}
+.gn-ai-block {{
+    margin: 0.25rem 0 1.45rem 0;
+    color: #EAE4F2;
+    font-size: 0.96rem;
+    line-height: 1.65;
+}}
+.gn-ai-block p {{
+    margin: 0 0 0.7rem 0;
+}}
+.gn-ai-block ul {{
+    margin: 0.35rem 0 0.75rem 1.25rem;
+    padding: 0;
+}}
+.gn-ai-block li {{
+    margin: 0.3rem 0;
+}}
+.gn-ai-block li::marker {{
+    color: #C084FC;
+}}
+.gn-ai-block strong {{
+    color: #D8B4FE;
+    font-weight: 600;
+}}
+.gn-clean-note {{
+    font-size: 0.84rem;
+    color: #D8B4FE;
+    background: rgba(168, 85, 247, {surface_tint:.3f});
+    border: 1px solid rgba(192, 132, 252, 0.20);
+    padding: 0.45rem 0.8rem;
+    border-radius: 14px;
+    margin-bottom: 0.65rem;
+}}
+.gn-mem-card {{
+    background: rgba(168, 85, 247, {surface_tint:.3f});
+    border: 1px solid rgba(192, 132, 252, 0.18);
+    border-radius: 14px;
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 0.5rem;
+    color: #EFEAF6;
+    font-size: 0.82rem;
+    line-height: 1.42;
+}}
+.gn-mem-empty {{
+    color: #9F95B0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    padding-bottom: 0.5rem;
+}}
+@keyframes gnDot {{
+    0%, 80%, 100% {{ opacity: 0.25; transform: scale(0.85); }}
+    40% {{ opacity: 1; transform: scale(1); }}
+}}
+.gn-thinking {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #D8B4FE;
+    font-size: 0.92rem;
+    padding: 0.45rem 0 1rem 0;
+}}
+.gn-dot {{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #C084FC;
+    display: inline-block;
+    animation: gnDot 1.2s infinite ease-in-out;
+}}
+.gn-dot:nth-child(2) {{ animation-delay: 0.2s; }}
+.gn-dot:nth-child(3) {{ animation-delay: 0.4s; }}
+div[data-testid="stChatInput"] {{
+    background: #130F1B;
+    border: 1px solid rgba(192, 132, 252, 0.22);
+    border-radius: 28px;
+    padding: 0.25rem 0.55rem;
+}}
+div[data-testid="stChatInput"]:focus-within {{
+    border-color: #C084FC;
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, {top_glow});
+}}
+div[data-testid="stChatInput"] textarea {{
+    color: #F6F2FC;
+    font-size: 0.95rem;
+}}
+div[data-testid="stTextInput"] input {{
+    background: #120E1A;
+    border: 1px solid rgba(192, 132, 252, 0.20);
+    border-radius: 14px;
+    color: #EFEAF6;
+    font-size: 0.85rem;
+}}
+div[data-testid="stTextInput"] input:focus {{
+    border-color: #C084FC;
+}}
+.stButton > button, .stFormSubmitButton > button {{
+    background: #181224;
+    border: 1px solid rgba(192, 132, 252, 0.24);
+    color: #EFEAF6;
+    border-radius: 14px;
+    font-size: 0.82rem;
+}}
+.stButton > button:hover, .stFormSubmitButton > button:hover {{
+    background: rgba(168, 85, 247, 0.22);
+    border-color: #C084FC;
+    color: #FFFFFF;
+}}
+</style>
+"""
+
+st.markdown(CSS, unsafe_allow_html=True)
 
 st.markdown(
     '<div class="gn-topbar"><div class="gn-logo">G</div><div class="gn-title">Gravity Note</div></div>',
@@ -313,29 +347,3 @@ if prompt and prompt.strip():
             '{"lead": "crisp 1-sentence direct opening reply with **key words** bolded", '
             '"points": ["0 to 3 short bullet lines only when useful, otherwise empty list"], '
             '"followup": "one short natural follow-up sentence or question", '
-            '"clean_english": "corrected English sentence ONLY if user wrote English with mistakes, else empty string", '
-            '"memory_point": "one short important point (max 10 words) if worth remembering, else empty string"}.'
-        )
-        history = "\n".join(
-            "User: " + m["user"] + " | Assistant: " + str(m["reply"].get("lead", ""))
-            for m in st.session_state["messages"][-6:]
-        )
-        payload = (history + "\nUser: " + user_text) if history else user_text
-        resp = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
-            contents=payload,
-            config=types.GenerateContentConfig(
-                system_instruction=rules,
-                response_mime_type="application/json",
-            ),
-        )
-        parsed = parse_reply(resp.text or "")
-        mem_point = str(parsed.get("memory_point", "")).strip()
-        if mem_point and mem_point not in st.session_state["memory"]:
-            st.session_state["memory"].append(mem_point)
-        live_box.empty()
-        st.session_state["messages"].append({"user": user_text, "reply": parsed})
-        st.rerun()
-    except Exception as exc:
-        live_box.empty()
-        st.error("Error: " + str(exc))
