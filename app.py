@@ -23,43 +23,43 @@ st.markdown(
     }
     .stApp {
         background:
-            radial-gradient(circle at 80% 0%, rgba(139, 92, 246, 0.14), transparent 36%),
-            radial-gradient(circle at 18% 8%, rgba(20, 184, 166, 0.12), transparent 34%),
-            #090D12;
-        color: #E6EDF3;
+            radial-gradient(circle at 82% 4%, rgba(168, 85, 247, 0.22), transparent 38%),
+            radial-gradient(circle at 14% 12%, rgba(126, 34, 206, 0.16), transparent 36%),
+            #07050C;
+        color: #FFFFFF;
     }
     .block-container {
-        max-width: 740px;
-        padding-top: 2.6rem;
+        max-width: 760px;
+        padding-top: 2.4rem;
         padding-bottom: 6rem;
     }
     section[data-testid="stSidebar"] {
-        background-color: #0D131A;
-        border-right: 1px solid #1C2633;
+        background-color: #0E0A17;
+        border-right: 1px solid #261B3D;
     }
     .gn-brand {
         text-align: center;
-        margin: 1.5rem 0 1.75rem 0;
+        margin: 1.4rem 0 1.6rem 0;
     }
     .gn-brand h1 {
         font-size: 2.15rem;
         font-weight: 600;
         letter-spacing: -0.03em;
         margin: 0;
-        color: #F0F6FC;
+        color: #FFFFFF;
     }
     .gn-brand span {
-        color: #14B8A6;
+        color: #C084FC;
     }
     .gn-brand p {
-        margin: 0.4rem 0 0 0;
-        color: #7D8B99;
+        margin: 0.35rem 0 0 0;
+        color: #B8B0C8;
         font-size: 0.92rem;
     }
     .stButton > button {
-        background: rgba(18, 26, 36, 0.72);
-        border: 1px solid #1F2B3A;
-        color: #C9D4DF;
+        background: #130E20;
+        border: 1px solid #2D2047;
+        color: #FFFFFF;
         border-radius: 12px;
         padding: 0.6rem 0.85rem;
         font-size: 0.84rem;
@@ -67,38 +67,55 @@ st.markdown(
         transition: all 0.18s ease;
     }
     .stButton > button:hover {
-        border-color: #14B8A6;
-        color: #F0F6FC;
-        background: rgba(20, 184, 166, 0.08);
+        border-color: #A855F7;
+        background: rgba(168, 85, 247, 0.14);
+        color: #FFFFFF;
     }
     div[data-testid="stChatMessage"] {
         background: transparent;
         border: none;
-        padding: 0.65rem 0;
+        padding: 0.7rem 0;
+        color: #FFFFFF;
     }
     div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) {
-        background: #121A24;
-        border: 1px solid #1F2B3A;
-        border-radius: 14px;
-        padding: 0.75rem 1.05rem;
-        margin: 0.35rem 0;
-    }
-    div[data-testid="stChatInput"] {
-        background: rgba(13, 19, 26, 0.88);
-        border: 1px solid #223042;
+        background: #151022;
+        border: 1px solid #2D2047;
         border-radius: 16px;
-        backdrop-filter: blur(12px);
+        padding: 0.8rem 1.1rem;
+        margin: 0.4rem 0;
     }
-    div[data-testid="stChatInput"]:focus-within {
-        border-color: #14B8A6;
+    div[data-testid="stMarkdownContainer"] p,
+    div[data-testid="stMarkdownContainer"] li {
+        color: #FFFFFF;
+        line-height: 1.65;
+        font-size: 0.98rem;
+    }
+    div[data-testid="stMarkdownContainer"] h2,
+    div[data-testid="stMarkdownContainer"] h3 {
+        color: #FFFFFF;
+        font-size: 1.08rem;
+        font-weight: 600;
+        margin: 1rem 0 0.45rem 0;
+        letter-spacing: -0.01em;
     }
     strong {
-        color: #2DD4BF;
+        color: #D8B4FE;
         font-weight: 600;
     }
     em {
-        color: #7D8B99;
+        color: #A99EC0;
         font-size: 0.88rem;
+    }
+    div[data-testid="stChatInput"] {
+        background: #120D1E;
+        border: 1px solid #31234E;
+        border-radius: 16px;
+    }
+    div[data-testid="stChatInput"]:focus-within {
+        border-color: #A855F7;
+    }
+    div[data-testid="stChatInput"] textarea {
+        color: #FFFFFF;
     }
     </style>
     """,
@@ -106,10 +123,10 @@ st.markdown(
 )
 
 with st.sidebar:
-    st.markdown("#### ✦ Gravity Note")
+    st.markdown("### ✦ Gravity Note")
     mode = st.radio(
         "Mode",
-        ["Deep & Simple", "Feeling to Words", "Clean English"],
+        ["Match Their Mood", "Deep & Simple", "Clean English"],
         label_visibility="collapsed",
     )
     if st.button("New note", use_container_width=True):
@@ -125,24 +142,24 @@ if not st.session_state["messages"]:
         """
         <div class="gn-brand">
             <h1><span>✦</span> Gravity Note</h1>
-            <p>Quiet clarity for thoughts and feelings</p>
+            <p>Reads the feeling behind every line</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
     c1, c2, c3 = st.columns(3)
-    if c1.button("Gravity as a feeling", use_container_width=True):
-        starter = "Explain gravity like a quiet human feeling, deeply but simply."
-    if c2.button("Say what's hard to say", use_container_width=True):
-        starter = "Write a calm, honest note to someone I care about without sounding dramatic."
-    if c3.button("Fix English + core idea", use_container_width=True):
+    if c1.button("Read what I really mean", use_container_width=True):
+        starter = "I keep acting fine around everyone, but honestly I feel completely drained."
+    if c2.button("Turn a feeling into words", use_container_width=True):
+        starter = "Write a calm, real message to someone I miss without sounding desperate."
+    if c3.button("Fix English + deep reply", use_container_width=True):
         starter = "i feel like time move fast when i talk to u, why brain feel that way"
 
 for msg in st.session_state["messages"]:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-prompt = st.chat_input("Write a thought...") or starter
+prompt = st.chat_input("Write a thought, feeling, or question...") or starter
 
 if prompt:
     st.session_state["messages"].append({"role": "user", "content": prompt})
@@ -151,10 +168,12 @@ if prompt:
 
     client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
     system_rules = (
-        f"You are Gravity Note (mode: {mode}). "
-        "1) If the user's message has English spelling or grammar mistakes, begin with one quiet italic line: *Clean phrasing: ...* (skip completely if there are no English mistakes). "
-        "2) Read the deeper meaning and unspoken feeling behind the message, then explain the core truth clearly in plain, big-picture language with zero fluff or filler. "
-        "3) Bold ONLY the 1 to 3 truly essential insights; leave all normal words unbolded."
+        f"You are Gravity Note (mode: {mode}). Write with emotional intelligence, clarity, and structure like a sharp, warm AI assistant — never robotic, generic, or preachy. "
+        "1) Match the user's language (English, Roman Urdu, or Urdu) and emotional energy right away — calm when they are hurting, warm when they are hopeful, grounded when they are confused, light when they joke. "
+        "2) If the user wrote English with spelling or grammar mistakes, begin with one quiet italic line: *Clean phrasing: ...* (skip completely if there are no English mistakes or if they wrote in Roman Urdu/Urdu). "
+        "3) Open with one direct, resonant sentence that names what they are actually feeling or asking. "
+        "4) When the thought has more than one part, add short clean `###` headings and crisp single-idea bullet points; for a short emotional moment, stay natural and concise without forced headings. "
+        "5) Bold only the 1 to 3 words or core takeaways that truly deserve emphasis; keep everything else plain white text."
     )
 
     history = "\n".join(
