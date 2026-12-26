@@ -338,8 +338,7 @@ if prompt and prompt.strip():
         if not api_key:
             raise ValueError("GEMINI_API_KEY is missing in Streamlit Secrets.")
         client = genai.Client(api_key=api_key)
-        mem_text = "; ".join(st.session_state["memory"][-10:])
-                rules = (
+        mem_text = "; ".join(st.session_state["memory"][-10:])rules = (
             "You are Gravity Note. Reply in a calm, clean, direct conversational style like AI Mode. "
             "Match the user's language (English, Roman Urdu, or Urdu). "
             "Saved memory: " + (mem_text if mem_text else "None") + ". "
