@@ -322,7 +322,8 @@ if prompt and prompt.strip():
         )
         payload = (history + "\nUser: " + user_text) if history else user_text
         resp = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="model="gemini-3.5-flash-lite",
+",
             contents=payload,
             config=types.GenerateContentConfig(
                 system_instruction=rules,
