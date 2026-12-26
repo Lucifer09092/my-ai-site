@@ -1,4 +1,4 @@
-code = '''import json
+import json
 import re
 import streamlit as st
 from google import genai
@@ -306,12 +306,12 @@ def format_bold(text: str) -> str:
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
-    return re.sub(r"\\*\\*(.+?)\\*\\*", r"<strong>\\1</strong>", safe)
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", safe)
 
 
 def parse_reply(raw: str) -> dict:
     cleaned = raw.strip()
-    match = re.search(r"\\{.*\\}", cleaned, re.DOTALL)
+    match = re.search(r"\{.*\}", cleaned, re.DOTALL)
     if match:
         try:
             data = json.loads(match.group(0))
@@ -360,94 +360,3 @@ for item in st.session_state["cards"]:
     except (TypeError, ValueError):
         pull = 65
     clean_line = str(d.get("clean_english", "")).strip()
-    clean_html = (
-        f'<div class="gn-clean">Clean phrasing: {format_bold(clean_line)}</div>'
-        if clean_line
-        else ""
-    )
-    points_html = "".join(
-        f"<li>{format_bold(pt)}</li>" for pt in (d.get("points") or [])[:3]
-    )
-    list_html = f'<ul class="gn-list">{points_html}</ul>' if points_html else ""
-    note_text = str(d.get("note", "")).strip()
-    note_html = (
-        f'<div class="gn-quote">{format_bold(note_text)}</div>' if note_text else ""
-    )
-
-    st.markdown(
-        f"""
-        <div class="gn-card">
-            <div class="gn-top">
-                <span class="gn-chip">{format_bold(d.get("mood", "✦ Signal"))}</span>
-                <span class="gn-score">Gravity pull · {pull}%</span>
-            </div>
-            <div class="gn-meter"><div class="gn-fill" style="width: {pull}%;"></div></div>
-            {clean_html}
-            <div class="gn-head">{format_bold(d.get("headline", ""))}</div>
-            {list_html}
-            {note_html}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-prompt = st.chat_input("Say it in 1 line...") or starter
-
-if prompt:
-    st.markdown(
-        f'<div class="gn-user-bubble">{format_bold(prompt)}</div>',
-        unsafe_allow_html=True,
-    )
-    think_slot = st.empty()
-    think_slot.markdown(
-        """
-        <div class="gn-thinking">
-            <div class="gn-well">
-                <div class="gn-ring-a"></div>
-                <div class="gn-ring-b"></div>
-                <div class="gn-singularity"></div>
-            </div>
-            <div class="gn-think-label">
-                Reading gravity &amp; tone
-                <span class="gn-bars"><span></span><span></span><span></span><span></span></span>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-    system_rules = (
-        f"You are Gravity Note (mode: {mode}). Never write long walls of text. "
-        "Match the user's language (English, Roman Urdu, or Urdu) and emotional energy immediately. "
-        "Return ONLY valid JSON with these exact keys: "
-        '{"mood": "1 emoji + 1-2 word mood label", '
-        '"pull": integer 15 to 98 for emotional weight, '
-        '"clean_english": "corrected English sentence ONLY if the user wrote English with spelling/grammar mistakes, otherwise empty string", '
-        '"headline": "one punchy, warm opening sentence (max 18 words) that names what they really feel or ask", '
-        '"points": ["2 or 3 ultra-short bullet lines, max 14 words each; wrap only 1-2 key words in **double asterisks**"], '
-        '"note": "one sendable line or takeaway (max 18 words), or empty string"}.'
-    )
-
-    recent_lines = []
-    for c in st.session_state["cards"][-5:]:
-        recent_lines.append("user: " + c["user"] + " | assistant: " + c["reply"].get("headline", ""))
-    recent = "\\n".join(recent_lines)
-    full_input = (recent + "\\nuser: " + prompt) if recent else prompt
-
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=full_input,
-        config=types.GenerateContentConfig(
-            system_instruction=system_rules,
-            response_mime_type="application/json",
-        ),
-    )
-    parsed = parse_reply(response.text or "")
-    think_slot.empty()
-
-    st.session_state["cards"].append({"user": prompt, "reply": parsed})
-    st.rerun()
-'''
-compile(code, "app.py", "exec")
-print("OK", len(code.splitlines()))
