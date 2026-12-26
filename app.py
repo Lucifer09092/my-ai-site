@@ -11,17 +11,15 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-STYLES = """
+CSS = """
 <style>
-@import url('https://googleapis.com');
-
 html, body, [class*="css"] {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 html, body, .stApp, section[data-testid="stMain"] {
     overflow-y: auto !important;
-    height: auto !important;
-    min-height: 100vh;
+    background-color: #1F1F1F;
+    color: #E3E3E3;
 }
 #MainMenu, footer {
     visibility: hidden;
@@ -30,372 +28,314 @@ html, body, .stApp, section[data-testid="stMain"] {
 header[data-testid="stHeader"] {
     background: transparent;
 }
-.stApp {
-    background: #0B0D12;
-    color: #F3F4F6;
+section[data-testid="stSidebar"] {
+    background-color: #171717;
+    border-right: 1px solid #2D2E30;
 }
 .block-container {
-    max-width: 780px;
-    padding-top: 2rem;
-    padding-bottom: 3.5rem;
+    max-width: 760px;
+    padding-top: 1.5rem;
+    padding-bottom: 6.5rem;
 }
-section[data-testid="stSidebar"] {
-    background: #10131B;
-    border-right: 1px solid #1F2433;
-}
-.gn-header {
+.gn-topbar {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding-bottom: 1.25rem;
-    margin-bottom: 1.25rem;
-    border-bottom: 1px solid #1F2433;
+    gap: 10px;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid #2D2E30;
 }
-.gn-mark {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+.gn-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #303134;
+    color: #E3E3E3;
+    font-weight: 700;
+    font-size: 0.95rem;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.28);
 }
-.gn-mark span {
-    color: #FFFFFF;
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1;
+.gn-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #E3E3E3;
 }
-.gn-brand-title {
-    margin: 0;
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: #F9FAFB;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+.gn-user-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 1.1rem 0 0.75rem 0;
 }
-.gn-brand-sub {
-    margin: 0.2rem 0 0 0;
-    font-size: 0.86rem;
-    color: #9CA3AF;
+.gn-user-pill {
+    background: #303134;
+    color: #E3E3E3;
+    padding: 0.58rem 1rem;
+    border-radius: 20px;
+    max-width: 78%;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+.gn-ai-block {
+    margin: 0.25rem 0 1.4rem 0;
+    color: #E3E3E3;
+    font-size: 0.96rem;
+    line-height: 1.65;
+}
+.gn-ai-block p {
+    margin: 0 0 0.7rem 0;
+}
+.gn-ai-block ul {
+    margin: 0.35rem 0 0.75rem 1.25rem;
+    padding: 0;
+}
+.gn-ai-block li {
+    margin: 0.28rem 0;
+}
+.gn-clean-note {
+    font-size: 0.84rem;
+    color: #9AA0A6;
+    margin-bottom: 0.55rem;
 }
 .gn-mem-card {
-    background: #161A25;
-    border: 1px solid #252B3D;
-    border-left: 3px solid #6366F1;
-    border-radius: 8px;
+    background: #242528;
+    border: 1px solid #35373B;
+    border-radius: 10px;
     padding: 0.55rem 0.7rem;
-    margin-bottom: 0.5rem;
-    color: #E5E7EB;
+    margin-bottom: 0.45rem;
+    color: #E3E3E3;
     font-size: 0.82rem;
     line-height: 1.4;
 }
 .gn-mem-empty {
-    color: #9CA3AF;
+    color: #9AA0A6;
     font-size: 0.82rem;
-    padding: 0.25rem 0 0.6rem 0;
     line-height: 1.45;
+    padding-bottom: 0.5rem;
 }
-.gn-user-msg {
-    background: #171B26;
-    border: 1px solid #262C3F;
-    border-radius: 12px;
-    padding: 0.78rem 1rem;
-    margin: 0.9rem 0 0.5rem 0;
-    color: #F9FAFB;
-    font-size: 0.95rem;
-    line-height: 1.5;
+@keyframes gnDot {
+    0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+    40% { opacity: 1; transform: scale(1); }
 }
-.gn-reply-card {
-    background: #12151E;
-    border: 1px solid #23293A;
-    border-radius: 12px;
-    padding: 1.05rem 1.2rem;
-    margin: 0.25rem 0 1.15rem 0;
-}
-.gn-meta {
-    display: flex;
-    justify-content: space-between;
+.gn-thinking {
+    display: inline-flex;
     align-items: center;
-    margin-bottom: 0.6rem;
+    gap: 6px;
+    color: #9AA0A6;
+    font-size: 0.92rem;
+    padding: 0.45rem 0 1rem 0;
 }
-.gn-badge {
-    display: inline-block;
-    background: rgba(99, 102, 241, 0.14);
-    border: 1px solid rgba(129, 140, 248, 0.35);
-    color: #C7D2FE;
-    font-size: 0.76rem;
-    font-weight: 600;
-    padding: 0.18rem 0.6rem;
-    border-radius: 6px;
-}
-.gn-weight {
-    font-size: 0.76rem;
-    color: #9CA3AF;
-}
-.gn-bar-bg {
-    width: 100%;
-    height: 4px;
-    background: #1F2433;
-    border-radius: 99px;
-    overflow: hidden;
-    margin-bottom: 0.85rem;
-}
-.gn-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #6366F1, #A78BFA);
-}
-.gn-clean {
-    font-size: 0.84rem;
-    color: #A5B4FC;
-    background: rgba(99, 102, 241, 0.08);
-    border-radius: 6px;
-    padding: 0.45rem 0.7rem;
-    margin-bottom: 0.65rem;
-}
-.gn-headline {
-    color: #F9FAFB;
-    font-size: 1.02rem;
-    font-weight: 600;
-    line-height: 1.48;
-    margin-bottom: 0.55rem;
-}
-.gn-bullets {
-    margin: 0;
-    padding-left: 1.15rem;
-    color: #D1D5DB;
-}
-.gn-bullets li {
-    margin: 0.32rem 0;
-    font-size: 0.93rem;
-    line-height: 1.5;
-}
-.gn-takeaway {
-    margin-top: 0.8rem;
-    padding: 0.6rem 0.85rem;
-    border-left: 3px solid #6366F1;
-    background: #171B26;
-    border-radius: 6px;
-    color: #E5E7EB;
-    font-size: 0.9rem;
-}
-strong {
-    color: #C7D2FE;
-    font-weight: 600;
-}
-@keyframes gnSpin {
-    to { transform: rotate(360deg); }
-}
-@keyframes gnPulse {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
-}
-.gn-thinking-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: #141824;
-    border: 1px solid #313A54;
-    border-radius: 12px;
-    padding: 0.85rem 1.1rem;
-    margin: 0.4rem 0 1rem 0;
-}
-.gn-spinner {
-    width: 18px;
-    height: 18px;
-    border: 2px solid rgba(129, 140, 248, 0.25);
-    border-top-color: #818CF8;
+.gn-dot {
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    animation: gnSpin 0.75s linear infinite;
-    flex-shrink: 0;
+    background: #9AA0A6;
+    display: inline-block;
+    animation: gnDot 1.2s infinite ease-in-out;
 }
-.gn-think-text {
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: #E5E7EB;
-    animation: gnPulse 1.3s ease-in-out infinite;
+.gn-dot:nth-child(2) { animation-delay: 0.2s; }
+.gn-dot:nth-child(3) { animation-delay: 0.4s; }
+div[data-testid="stChatInput"] {
+    background: #303134;
+    border: 1px solid #3C4043;
+    border-radius: 26px;
+    padding: 0.25rem 0.5rem;
 }
-.gn-composer-label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #9CA3AF;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin: 1rem 0 0.4rem 0;
+div[data-testid="stChatInput"]:focus-within {
+    border-color: #5F6368;
+}
+div[data-testid="stChatInput"] textarea {
+    color: #E3E3E3;
+    font-size: 0.95rem;
 }
 div[data-testid="stTextInput"] input {
-    background: #131722;
-    border: 1px solid #2A3146;
+    background: #242528;
+    border: 1px solid #3C4043;
     border-radius: 10px;
-    color: #F9FAFB;
-    padding: 0.62rem 0.85rem;
-    font-size: 0.94rem;
-}
-div[data-testid="stTextInput"] input:focus {
-    border-color: #6366F1;
-    box-shadow: 0 0 0 1px #6366F1;
+    color: #E3E3E3;
+    font-size: 0.85rem;
 }
 .stButton > button, .stFormSubmitButton > button {
-    background: #6366F1;
-    border: 1px solid #6366F1;
-    color: #FFFFFF;
+    background: #303134;
+    border: 1px solid #3C4043;
+    color: #E3E3E3;
     border-radius: 10px;
-    padding: 0.56rem 0.9rem;
-    font-size: 0.88rem;
-    font-weight: 600;
+    font-size: 0.82rem;
 }
 .stButton > button:hover, .stFormSubmitButton > button:hover {
-    background: #4F46E5;
-    border-color: #4F46E5;
+    background: #3C4043;
+    border-color: #5F6368;
     color: #FFFFFF;
 }
 </style>
 """
 
-st.markdown(STYLES, unsafe_allow_html=True)
+st.markdown(CSS, unsafe_allow_html=True)
 
-if "notes" not in st.session_state:
-    st.session_state["notes"] = []
+if "messages" not in st.session_state:
+    st.session_state["messages"] = []
 if "memory" not in st.session_state:
     st.session_state["memory"] = []
 
 
-def escape_and_bold(text: str) -> str:
-    safe = (
+def safe_html(text: str) -> str:
+    esc = (
         str(text)
         .replace("&", "&amp;")
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
-    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", safe)
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc)
 
 
-def parse_json_reply(raw: str) -> dict:
+def parse_reply(raw: str) -> dict:
     cleaned = raw.strip()
     match = re.search(r"\{.*\}", cleaned, re.DOTALL)
     if match:
         try:
-            obj = json.loads(match.group(0))
-            if isinstance(obj, dict):
-                return obj
+            data = json.loads(match.group(0))
+            if isinstance(data, dict):
+                return data
         except json.JSONDecodeError:
             pass
     return {
-        "mood": "Note",
-        "pull": 65,
-        "clean_english": "",
-        "headline": cleaned[:200],
+        "lead": cleaned[:220],
+        "followup": "",
         "points": [],
+        "clean_english": "",
         "memory_point": "",
-        "note": "",
     }
 
 
-def render_card(entry: dict) -> None:
+def render_turn(turn: dict) -> None:
     st.markdown(
-        f'<div class="gn-user-msg">{escape_and_bold(entry["user"])}</div>',
+        '<div class="gn-user-row"><div class="gn-user-pill">'
+        + safe_html(turn["user"])
+        + "</div></div>",
         unsafe_allow_html=True,
     )
-    data = entry["reply"]
-    try:
-        weight = max(10, min(100, int(data.get("pull", 65))))
-    except (TypeError, ValueError):
-        weight = 65
-
-    mood_label = escape_and_bold(data.get("mood", "Note"))
-    clean_text = str(data.get("clean_english", "")).strip()
-    clean_block = (
-        f'<div class="gn-clean">Clean English: {escape_and_bold(clean_text)}</div>'
-        if clean_text
-        else ""
-    )
-    headline_html = escape_and_bold(data.get("headline", ""))
-    pts = [str(p).strip() for p in (data.get("points") or []) if str(p).strip()][:3]
-    bullets_block = (
-        '<ul class="gn-bullets">'
-        + "".join(f"<li>{escape_and_bold(p)}</li>" for p in pts)
-        + "</ul>"
-        if pts
-        else ""
-    )
-    note_text = str(data.get("note", "")).strip()
-    takeaway_block = (
-        f'<div class="gn-takeaway">{escape_and_bold(note_text)}</div>'
-        if note_text
-        else ""
-    )
-
-    card_html = (
-        '<div class="gn-reply-card">'
-        '<div class="gn-meta">'
-        f'<span class="gn-badge">{mood_label}</span>'
-        f'<span class="gn-weight">Signal weight: {weight}%</span>'
-        "</div>"
-        f'<div class="gn-bar-bg"><div class="gn-bar-fill" style="width: {weight}%;"></div></div>'
-        f"{clean_block}"
-        f'<div class="gn-headline">{headline_html}</div>'
-        f"{bullets_block}"
-        f"{takeaway_block}"
-        "</div>"
-    )
-    st.markdown(card_html, unsafe_allow_html=True)
+    rep = turn["reply"]
+    parts = ['<div class="gn-ai-block">']
+    clean_line = str(rep.get("clean_english", "")).strip()
+    if clean_line:
+        parts.append(
+            '<div class="gn-clean-note">Clean phrasing: '
+            + safe_html(clean_line)
+            + "</div>"
+        )
+    lead = str(rep.get("lead", "")).strip()
+    if lead:
+        parts.append("<p>" + safe_html(lead) + "</p>")
+    pts = [str(p).strip() for p in (rep.get("points") or []) if str(p).strip()][:3]
+    if pts:
+        parts.append("<ul>" + "".join("<li>" + safe_html(p) + "</li>" for p in pts) + "</ul>")
+    followup = str(rep.get("followup", "")).strip()
+    if followup:
+        parts.append("<p>" + safe_html(followup) + "</p>")
+    parts.append("</div>")
+    st.markdown("".join(parts), unsafe_allow_html=True)
 
 
 with st.sidebar:
-    st.markdown("### Memory Panel")
+    st.markdown("### Memory")
     if st.session_state["memory"]:
-        for idx, point in enumerate(st.session_state["memory"][-12:], start=1):
+        for idx, item in enumerate(st.session_state["memory"][-12:], start=1):
             st.markdown(
-                f'<div class="gn-mem-card">{idx}. {escape_and_bold(point)}</div>',
+                '<div class="gn-mem-card">' + str(idx) + ". " + safe_html(item) + "</div>",
                 unsafe_allow_html=True,
             )
     else:
         st.markdown(
-            '<div class="gn-mem-empty">Important takeaways from your questions are saved here automatically.</div>',
+            '<div class="gn-mem-empty">Important points save here automatically.</div>',
             unsafe_allow_html=True,
         )
-
-    with st.form("manual_memory_form", clear_on_submit=True):
-        mem_input = st.text_input(
-            "Add memory point",
-            placeholder="Add an important point...",
+    with st.form("mem_form", clear_on_submit=True):
+        new_note = st.text_input(
+            "Memory note",
+            placeholder="Add key point...",
             label_visibility="collapsed",
         )
-        if st.form_submit_button("Save point", use_container_width=True):
-            val = mem_input.strip()
+        if st.form_submit_button("Save", use_container_width=True):
+            val = new_note.strip()
             if val and val not in st.session_state["memory"]:
                 st.session_state["memory"].append(val)
                 st.rerun()
-
     st.markdown("---")
-    mode = st.radio(
-        "Response style",
-        ["Match Their Mood", "Deep & Short", "Clean English"],
-    )
-    col_a, col_b = st.columns(2)
-    if col_a.button("New chat", use_container_width=True):
-        st.session_state["notes"] = []
+    c1, c2 = st.columns(2)
+    if c1.button("New chat", use_container_width=True):
+        st.session_state["messages"] = []
         st.rerun()
-    if col_b.button("Clear memory", use_container_width=True):
+    if c2.button("Clear memory", use_container_width=True):
         st.session_state["memory"] = []
         st.rerun()
 
-header_html = (
-    '<div class="gn-header">'
-    '<div class="gn-mark"><span>G</span></div>'
-    "<div>"
-    '<h1 class="gn-brand-title">Gravity Note</h1>'
-    '<p class="gn-brand-sub">Clear, structured answers with automatic key-point memory.</p>'
-    "</div>"
-    "</div>"
+st.markdown(
+    '<div class="gn-topbar"><div class="gn-logo">G</div><div class="gn-title">Gravity Note</div></div>',
+    unsafe_allow_html=True,
 )
-st.markdown(header_html, unsafe_allow_html=True)
 
-for item in st.session_state["notes"]:
-    render_card(item)
+for msg in st.session_state["messages"]:
+    render_turn(msg)
 
-live_area = st.empty()
+live_box = st.empty()
+prompt = st.chat_input("Ask anything")
 
+if prompt and prompt.strip():
+    user_text = prompt.strip()
+    with live_box.container():
+        st.markdown(
+            '<div class="gn-user-row"><div class="gn-user-pill">'
+            + safe_html(user_text)
+            + "</div></div>",
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            '<div class="gn-thinking">'
+            '<span class="gn-dot"></span>'
+            '<span class="gn-dot"></span>'
+            '<span class="gn-dot"></span>'
+            "<span>Thinking</span>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+    try:
+        api_key = st.secrets.get("GEMINI_API_KEY", "")
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY is missing in Streamlit Secrets.")
+        client = genai.Client(api_key=api_key)
+        mem_text = "; ".join(st.session_state["memory"][-10:])
+        rules = (
+            "You are Gravity Note. Reply in a calm, clean, direct conversational style like AI Mode. "
+            "Match the user's language (English, Roman Urdu, or Urdu). "
+            "Saved memory: " + (mem_text if mem_text else "None") + ". "
+            "Return ONLY valid JSON with these exact keys: "
+            '{"lead": "crisp 1-sentence direct opening reply with **key words** bolded", '
+            '"points": ["0 to 3 short bullet lines only when useful, otherwise empty list"], '
+            '"followup": "one short natural follow-up sentence or question", '
+            '"clean_english": "corrected English sentence ONLY if user wrote English with mistakes, else empty string", '
+            '"memory_point": "one short important point (max 10 words) if worth remembering, else empty string"}.'
+        )
+        history = "\n".join(
+            "User: " + m["user"] + " | Assistant: " + str(m["reply"].get("lead", ""))
+            for m in st.session_state["messages"][-6:]
+        )
+        payload = (history + "\nUser: " + user_text) if history else user_text
+        resp = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=payload,
+            config=types.GenerateContentConfig(
+                system_instruction=rules,
+                response_mime_type="application/json",
+            ),
+        )
+        parsed = parse_reply(resp.text or "")
+        mem_point = str(parsed.get("memory_point", "")).strip()
+        if mem_point and mem_point not in st.session_state["memory"]:
+            st.session_state["memory"].append(mem_point)
+        live_box.empty()
+        st.session_state["messages"].append({"user": user_text, "reply": parsed})
+        st.rerun()
+    except Exception as exc:
+        live_box.empty()
+        st.error("Error: " + str(exc))
