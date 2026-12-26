@@ -14,14 +14,22 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://googleapis.com');
 
     html, body, [class*="css"] {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    #MainMenu, footer, header[data-testid="stHeader"] {
+    html, body, .stApp, section[data-testid="stMain"] {
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100vh;
+    }
+    #MainMenu, footer {
         visibility: hidden;
         height: 0;
+    }
+    header[data-testid="stHeader"] {
+        background: transparent;
     }
     .stApp {
         background:
@@ -32,8 +40,8 @@ st.markdown(
     }
     .block-container {
         max-width: 740px;
-        padding-top: 2rem;
-        padding-bottom: 6rem;
+        padding-top: 1.8rem;
+        padding-bottom: 7.5rem;
     }
     section[data-testid="stSidebar"] {
         background-color: #0E0A17;
@@ -57,7 +65,7 @@ st.markdown(
     }
     .gn-stage {
         text-align: center;
-        padding: 1.4rem 0 1.2rem 0;
+        padding: 1.2rem 0 1rem 0;
     }
     .gn-orbit {
         position: relative;
@@ -65,9 +73,8 @@ st.markdown(
         height: 84px;
         margin: 0 auto 0.95rem auto;
         border-radius: 50%;
-        border: 1px solid rgba(192, 132, 252, 0.35);
-        box-shadow: 0 0 34px rgba(168, 85, 247, 0.25), inset 0 0 22px rgba(168, 85, 247, 0.14);
-        animation: spinOrbit 11s linear infinite;
+        border: 1px solid rgba(192, 132, 252, 0.4);
+        box-shadow: 0 0 30px rgba(168, 85, 247, 0.22), inset 0 0 20px rgba(168, 85, 247, 0.12);
     }
     .gn-orbit::after {
         content: "";
@@ -78,7 +85,7 @@ st.markdown(
         height: 10px;
         border-radius: 50%;
         background: #D8B4FE;
-        box-shadow: 0 0 14px #A855F7;
+        box-shadow: 0 0 12px #A855F7;
         transform: translateX(-50%);
     }
     .gn-core {
@@ -86,7 +93,6 @@ st.markdown(
         inset: 29px;
         border-radius: 50%;
         background: radial-gradient(circle, #F5E8FF 0%, #A855F7 65%, transparent 100%);
-        animation: pulseCore 3.2s ease-in-out infinite;
     }
     .gn-stage h1 {
         font-size: 2.05rem;
@@ -253,6 +259,16 @@ st.markdown(
         color: #D8B4FE;
         font-weight: 600;
     }
+    div[data-testid="stTextInput"] input {
+        background: #120D1E;
+        border: 1px solid #31234E;
+        border-radius: 12px;
+        color: #FFFFFF;
+    }
+    div[data-testid="stTextInput"] input:focus {
+        border-color: #A855F7;
+        box-shadow: none;
+    }
     .stButton > button {
         background: #130E20;
         border: 1px solid #2D2047;
@@ -329,34 +345,33 @@ def parse_reply(raw: str) -> dict:
     }
 
 
+def matches_query(item: dict, query: str) -> bool:
+    if not query:
+        return True
+    q = query.lower()
+    d = item["reply"]
+    haystack = " ".join(
+        [
+            str(item.get("user", "")),
+            str(d.get("mood", "")),
+            str(d.get("headline", "")),
+            str(d.get("note", "")),
+            " ".join(str(p) for p in (d.get("points") or [])),
+        ]
+    ).lower()
+    return q in haystack
+
+
+with st.form("search_form", clear_on_submit=False):
+    sc1, sc2 = st.columns([4, 1])
+    search_text = sc1.text_input(
+        "Search",
+        placeholder="Search notes or ask something...",
+        label_visibility="collapsed",
+    )
+    ask_clicked = sc2.form_submit_button("Ask", use_container_width=True)
+
 starter = None
 if not st.session_state["cards"]:
     st.markdown(
         """
-        <div class="gn-stage">
-            <div class="gn-orbit"><div class="gn-core"></div></div>
-            <h1>Gravity Note</h1>
-            <p>Drop a thought. See the mood, not a wall of text.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    c1, c2, c3 = st.columns(3)
-    if c1.button("🌙 Quietly drained", use_container_width=True):
-        starter = "I keep smiling around everyone, honestly I feel drained."
-    if c2.button("💌 Miss someone calmly", use_container_width=True):
-        starter = "Write one short, real line to someone I miss without sounding desperate."
-    if c3.button("✨ Fix English + spark", use_container_width=True):
-        starter = "i feel like time move fast when i talk to u, why brain feel that way"
-
-for item in st.session_state["cards"]:
-    st.markdown(
-        f'<div class="gn-user-bubble">{format_bold(item["user"])}</div>',
-        unsafe_allow_html=True,
-    )
-    d = item["reply"]
-    try:
-        pull = max(10, min(100, int(d.get("pull", 65))))
-    except (TypeError, ValueError):
-        pull = 65
-    clean_line = str(d.get("clean_english", "")).strip()
