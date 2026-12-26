@@ -14,8 +14,7 @@ st.set_page_config(
 
 def el(tag_name: str, attrs: str = "", body: str = "") -> str:
     open_tag = f"<{tag_name} {attrs}>" if attrs else f"<{tag_name}>"
-    close_tag = f"</{tag_name}>"
-    return open_tag + body + close_tag
+    return open_tag + body + f"</{tag_name}>"
 
 
 CSS_RULES = [
@@ -74,11 +73,7 @@ st.markdown(el("style", "", "\n".join(CSS_RULES)), unsafe_allow_html=True)
 
 with st.sidebar:
     st.markdown("### ✦ Gravity Note")
-    mode = st.radio(
-        "Mode",
-        ["Match Their Mood", "Deep & Short", "Clean English"],
-        label_visibility="collapsed",
-    )
+    mode = st.radio("Mode", ["Match Their Mood", "Deep & Short", "Clean English"], label_visibility="collapsed")
     if st.button("New note", use_container_width=True):
         st.session_state["cards"] = []
         st.rerun()
@@ -102,14 +97,7 @@ def parse_reply(raw: str) -> dict:
                 return data
         except json.JSONDecodeError:
             pass
-    return {
-        "mood": "✦ Calm Signal",
-        "pull": 68,
-        "clean_english": "",
-        "headline": cleaned[:180],
-        "points": [],
-        "note": "",
-    }
+    return {"mood": "✦ Calm Signal", "pull": 68, "clean_english": "", "headline": cleaned[:180], "points": [], "note": ""}
 
 
 def matches_query(item: dict, query: str) -> bool:
@@ -117,12 +105,7 @@ def matches_query(item: dict, query: str) -> bool:
         return True
     q = query.lower()
     d = item["reply"]
-    parts = [
-        str(item.get("user", "")),
-        str(d.get("mood", "")),
-        str(d.get("headline", "")),
-        str(d.get("note", "")),
-    ]
+    parts = [str(item.get("user", "")), str(d.get("mood", "")), str(d.get("headline", "")), str(d.get("note", ""))]
     for p in d.get("points") or []:
         parts.append(str(p))
     return q in " ".join(parts).lower()
@@ -130,21 +113,13 @@ def matches_query(item: dict, query: str) -> bool:
 
 with st.form("search_form", clear_on_submit=False):
     sc1, sc2 = st.columns([4, 1])
-    search_text = sc1.text_input(
-        "Search",
-        placeholder="Search notes or ask something...",
-        label_visibility="collapsed",
-    )
+    search_text = sc1.text_input("Search", placeholder="Search notes or ask something...", label_visibility="collapsed")
     ask_clicked = sc2.form_submit_button("Ask", use_container_width=True)
 
 starter = None
 if not st.session_state["cards"]:
     logo_html = el("div", 'class="gn-orbit"', el("div", 'class="gn-core"'))
-    stage_body = (
-        logo_html
-        + el("h1", "", "Gravity Note")
-        + el("p", "", "Drop a thought. See the mood, not a wall of text.")
-    )
+    stage_body = logo_html + el("h1", "", "Gravity Note") + el("p", "", "Drop a thought. See the mood, not a wall of text.")
     st.markdown(el("div", 'class="gn-stage"', stage_body), unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     if c1.button("🌙 Quietly drained", use_container_width=True):
@@ -155,23 +130,18 @@ if not st.session_state["cards"]:
         starter = "i feel like time move fast when i talk to u, why brain feel that way"
 
 filter_q = "" if ask_clicked else search_text.strip()
-visible_cards = [
-    item for item in st.session_state["cards"] if matches_query(item, filter_q)
-]
+visible_cards = [item for item in st.session_state["cards"] if matches_query(item, filter_q)]
 
 if filter_q and st.session_state["cards"] and not visible_cards:
     st.info("No matching note found. Press Ask to send it as a new question.")
 
 for item in visible_cards:
-    st.markdown(
-        el("div", 'class="gn-user-bubble"', format_bold(item["user"])),
-        unsafe_allow_html=True,
-    )
+    st.markdown(el("div", 'class="gn-user-bubble"', format_bold(item["user"])), unsafe_allow_html=True)
     d = item["reply"]
     try:
         pull = max(10, min(100, int(d.get("pull", 65))))
     except (TypeError, ValueError):
         pull = 65
-
-    top_row = el(
-        "div",
+    chip = el("span", 'class="gn-chip"', format_bold(d.get("mood", "✦ Signal")))
+    score = el("span", 'class="gn-score"', "Gravity pull · " + str(pull) + "%")
+    top_row = el("div", 'class="gn-top"', chip + score)
